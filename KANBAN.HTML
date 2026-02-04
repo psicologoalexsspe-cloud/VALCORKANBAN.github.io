@@ -1,0 +1,703 @@
+html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tablero Kanban Remoto</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        h1 i {
+            color: #3498db;
+        }
+        
+        .board-info {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .info-box {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-size: 0.9rem;
+        }
+        
+        .kanban-board {
+            display: flex;
+            gap: 20px;
+            overflow-x: auto;
+            padding-bottom: 20px;
+        }
+        
+        .column {
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            min-width: 300px;
+            width: 300px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            border-top: 5px solid;
+        }
+        
+        .column-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .column-title {
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+        
+        .task-count {
+            background-color: #e9ecef;
+            color: #495057;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .todo-column {
+            border-color: #e74c3c;
+        }
+        
+        .todo-column .column-title {
+            color: #e74c3c;
+        }
+        
+        .progress-column {
+            border-color: #f39c12;
+        }
+        
+        .progress-column .column-title {
+            color: #f39c12;
+        }
+        
+        .review-column {
+            border-color: #3498db;
+        }
+        
+        .review-column .column-title {
+            color: #3498db;
+        }
+        
+        .done-column {
+            border-color: #27ae60;
+        }
+        
+        .done-column .column-title {
+            color: #27ae60;
+        }
+        
+        .tasks-container {
+            padding: 15px;
+            flex-grow: 1;
+            min-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .task {
+            background-color: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 3px 5px rgba(0, 0, 0, 0.05);
+            cursor: move;
+            transition: all 0.3s ease;
+            border-left: 4px solid #3498db;
+        }
+        
+        .task:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        
+        .task-id {
+            font-size: 0.8rem;
+            color: #6c757d;
+            font-weight: 600;
+        }
+        
+        .task-priority {
+            font-size: 0.8rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+        
+        .priority-high {
+            background-color: #ffeaa7;
+            color: #e17055;
+        }
+        
+        .priority-medium {
+            background-color: #a29bfe;
+            color: white;
+        }
+        
+        .priority-low {
+            background-color: #55efc4;
+            color: #00b894;
+        }
+        
+        .task-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .task-description {
+            font-size: 0.9rem;
+            color: #6c757d;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+        
+        .task-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+        }
+        
+        .task-assignee {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .assignee-avatar {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background-color: #3498db;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+        
+        .task-due-date {
+            color: #6c757d;
+        }
+        
+        .add-task-btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin: 15px;
+            transition: background-color 0.3s;
+            font-weight: 600;
+        }
+        
+        .add-task-btn:hover {
+            background-color: #2980b9;
+        }
+        
+        .drag-over {
+            background-color: rgba(52, 152, 219, 0.1);
+            border: 2px dashed #3498db;
+        }
+        
+        .instructions {
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .instructions h2 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+            line-height: 1.6;
+        }
+        
+        .instructions li {
+            margin-bottom: 10px;
+        }
+        
+        .instructions i {
+            color: #3498db;
+            margin-right: 5px;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 1200px) {
+            .kanban-board {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .board-info {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .column {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <h1><i class="fas fa-columns"></i> Tablero Kanban Remoto</h1>
+                <div class="board-info">
+                    <div class="info-box"><i class="fas fa-users"></i> Equipo: Desarrollo Web</div>
+                    <div class="info-box"><i class="fas fa-project-diagram"></i> Proyecto: Portal Cliente</div>
+                    <div class="info-box"><i class="fas fa-calendar-alt"></i> Actualizado: Hoy</div>
+                </div>
+            </div>
+        </header>
+        
+        <main class="kanban-board" id="kanbanBoard">
+            <!-- Columna Por Hacer -->
+            <div class="column todo-column" data-column="todo">
+                <div class="column-header">
+                    <div class="column-title">Por Hacer</div>
+                    <div class="task-count" id="todo-count">3</div>
+                </div>
+                <div class="tasks-container" id="todo-tasks">
+                    <div class="task" draggable="true" data-task="task1">
+                        <div class="task-header">
+                            <span class="task-id">TASK-101</span>
+                            <span class="task-priority priority-high">Alta</span>
+                        </div>
+                        <div class="task-title">Diseñar interfaz de usuario</div>
+                        <div class="task-description">Crear wireframes para la nueva sección de dashboard del portal</div>
+                        <div class="task-footer">
+                            <div class="task-assignee">
+                                <div class="assignee-avatar" style="background-color: #e74c3c;">AM</div>
+                                <span>Ana Martínez</span>
+                            </div>
+                            <div class="task-due-date">Hoy</div>
+                        </div>
+                    </div>
+                    
+                    <div class="task" draggable="true" data-task="task2">
+                        <div class="task-header">
+                            <span class="task-id">TASK-102</span>
+                            <span class="task-priority priority-medium">Media</span>
+                        </div>
+                        <div class="task-title">Revisar requerimientos</div>
+                        <div class="task-description">Analizar y validar los nuevos requerimientos del cliente</div>
+                        <div class="task-footer">
+                            <div class="task-assignee">
+                                <div class="assignee-avatar" style="background-color: #3498db;">CR</div>
+                                <span>Carlos Ruiz</span>
+                            </div>
+                            <div class="task-due-date">Mañana</div>
+                        </div>
+                    </div>
+                    
+                    <div class="task" draggable="true" data-task="task3">
+                        <div class="task-header">
+                            <span class="task-id">TASK-103</span>
+                            <span class="task-priority priority-low">Baja</span>
+                        </div>
+                        <div class="task-title">Actualizar documentación</div>
+                        <div class="task-description">Documentar los cambios realizados en el último sprint</div>
+                        <div class="task-footer">
+                            <div class="task-assignee">
+                                <div class="assignee-avatar" style="background-color: #9b59b6;">LR</div>
+                                <span>Laura Rodríguez</span>
+                            </div>
+                            <div class="task-due-date">Próxima semana</div>
+                        </div>
+                    </div>
+                </div>
+                <button class="add-task-btn" onclick="addTask('todo')">
+                    <i class="fas fa-plus"></i> Añadir tarea
+                </button>
+            </div>
+            
+            <!-- Columna En Progreso -->
+            <div class="column progress-column" data-column="progress">
+                <div class="column-header">
+                    <div class="column-title">En Progreso</div>
+                    <div class="task-count" id="progress-count">2</div>
+                </div>
+                <div class="tasks-container" id="progress-tasks">
+                    <div class="task" draggable="true" data-task="task4">
+                        <div class="task-header">
+                            <span class="task-id">TASK-104</span>
+                            <span class="task-priority priority-high">Alta</span>
+                        </div>
+                        <div class="task-title">Desarrollar API de autenticación</div>
+                        <div class="task-description">Implementar endpoints para el sistema de login y registro</div>
+                        <div class="task-footer">
+                            <div class="task-assignee">
+                                <div class="assignee-avatar" style="background-color: #2ecc71;">PG</div>
+                                <span>Pedro Gómez</span>
+                            </div>
+                            <div class="task-due-date">Hoy</div>
+                        </div>
+                    </div>
+                    
+                    <div class="task" draggable="true" data-task="task5">
+                        <div class="task-header">
+                            <span class="task-id">TASK-105</span>
+                            <span class="task-priority priority-medium">Media</span>
+                        </div>
+                        <div class="task-title">Optimizar base de datos</div>
+                        <div class="task-description">Revisar y optimizar consultas SQL para mejorar rendimiento</div>
+                        <div class="task-footer">
+                            <div class="task-assignee">
+                                <div class="assignee-avatar" style="background-color: #f39c12;">MS</div>
+                                <span>María Sánchez</span>
+                            </div>
+                            <div class="task-due-date">Viernes</div>
+                        </div>
+                    </div>
+                </div>
+                <button class="add-task-btn" onclick="addTask('progress')">
+                    <i class="fas fa-plus"></i> Añadir tarea
+                </button>
+            </div>
+            
+            <!-- Columna En Revisión -->
+            <div class="column review-column" data-column="review">
+                <div class="column-header">
+                    <div class="column-title">En Revisión</div>
+                    <div class="task-count" id="review-count">1</div>
+                </div>
+                <div class="tasks-container" id="review-tasks">
+                    <div class="task" draggable="true" data-task="task6">
+                        <div class="task-header">
+                            <span class="task-id">TASK-106</span>
+                            <span class="task-priority priority-medium">Media</span>
+                        </div>
+                        <div class="task-title">Implementar panel de estadísticas</div>
+                        <div class="task-description">Desarrollar gráficos y visualización de datos para usuarios</div>
+                        <div class="task-footer">
+                            <div class="task-assignee">
+                                <div class="assignee-avatar" style="background-color: #1abc9c;">JG</div>
+                                <span>Juan García</span>
+                            </div>
+                            <div class="task-due-date">Ayer</div>
+                        </div>
+                    </div>
+                </div>
+                <button class="add-task-btn" onclick="addTask('review')">
+                    <i class="fas fa-plus"></i> Añadir tarea
+                </button>
+            </div>
+            
+            <!-- Columna Terminado -->
+            <div class="column done-column" data-column="done">
+                <div class="column-header">
+                    <div class="column-title">Terminado</div>
+                    <div class="task-count" id="done-count">2</div>
+                </div>
+                <div class="tasks-container" id="done-tasks">
+                    <div class="task" draggable="true" data-task="task7">
+                        <div class="task-header">
+                            <span class="task-id">TASK-107</span>
+                            <span class="task-priority priority-low">Baja</span>
+                        </div>
+                        <div class="task-title">Configurar servidor de staging</div>
+                        <div class="task-description">Preparar entorno de pruebas para el equipo de desarrollo</div>
+                        <div class="task-footer">
+                            <div class="task-assignee">
+                                <div class="assignee-avatar" style="background-color: #34495e;">RS</div>
+                                <span>Roberto Soto</span>
+                            </div>
+                            <div class="task-due-date">15/05/2023</div>
+                        </div>
+                    </div>
+                    
+                    <div class="task" draggable="true" data-task="task8">
+                        <div class="task-header">
+                            <span class="task-id">TASK-108</span>
+                            <span class="task-priority priority-medium">Media</span>
+                        </div>
+                        <div class="task-title">Corregir bugs de navegación</div>
+                        <div class="task-description">Solucionar problemas de enlaces rotos en la aplicación</div>
+                        <div class="task-footer">
+                            <div class="task-assignee">
+                                <div class="assignee-avatar" style="background-color: #e74c3c;">AM</div>
+                                <span>Ana Martínez</span>
+                            </div>
+                            <div class="task-due-date">12/05/2023</div>
+                        </div>
+                    </div>
+                </div>
+                <button class="add-task-btn" onclick="addTask('done')">
+                    <i class="fas fa-plus"></i> Añadir tarea
+                </button>
+            </div>
+        </main>
+        
+        <section class="instructions">
+            <h2><i class="fas fa-info-circle"></i> Instrucciones de uso remoto</h2>
+            <ul>
+                <li><i class="fas fa-mouse-pointer"></i> <strong>Arrastrar y soltar:</strong> Puedes mover las tareas entre columnas arrastrándolas y soltándolas en la columna deseada.</li>
+                <li><i class="fas fa-plus-circle"></i> <strong>Añadir nuevas tareas:</strong> Haz clic en el botón "Añadir tarea" en cualquier columna para agregar una nueva tarea.</li>
+                <li><i class="fas fa-users"></i> <strong>Uso colaborativo:</strong> Este tablero puede ser compartido con tu equipo. Todos pueden ver y actualizar las tareas en tiempo real.</li>
+                <li><i class="fas fa-cloud"></i> <strong>Acceso remoto:</strong> Guarda este archivo HTML en un servidor web o usa servicios como GitHub Pages para compartirlo con tu equipo.</li>
+                <li><i class="fas fa-sync-alt"></i> <strong>Sincronización:</strong> Para trabajo remoto en tiempo real, puedes integrar este tablero con herramientas como Firebase o usar extensiones de sincronización.</li>
+            </ul>
+        </section>
+        
+        <footer>
+            <p>Tablero Kanban Remoto &copy; 2023 | Diseñado para trabajo colaborativo en equipo</p>
+        </footer>
+    </div>
+
+    <script>
+        // Variables para el arrastre
+        let draggedTask = null;
+        
+        // Inicializar eventos de arrastre
+        document.addEventListener('DOMContentLoaded', function() {
+            const tasks = document.querySelectorAll('.task');
+            const columns = document.querySelectorAll('.tasks-container');
+            
+            // Agregar eventos a las tareas
+            tasks.forEach(task => {
+                task.addEventListener('dragstart', handleDragStart);
+                task.addEventListener('dragend', handleDragEnd);
+            });
+            
+            // Agregar eventos a las columnas
+            columns.forEach(column => {
+                column.addEventListener('dragover', handleDragOver);
+                column.addEventListener('dragenter', handleDragEnter);
+                column.addEventListener('dragleave', handleDragLeave);
+                column.addEventListener('drop', handleDrop);
+            });
+            
+            // Actualizar contadores
+            updateCounters();
+        });
+        
+        // Funciones para manejar el arrastre
+        function handleDragStart(e) {
+            draggedTask = this;
+            this.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/html', this.innerHTML);
+        }
+        
+        function handleDragEnd() {
+            this.classList.remove('dragging');
+            draggedTask = null;
+            
+            // Quitar clase drag-over de todas las columnas
+            document.querySelectorAll('.tasks-container').forEach(col => {
+                col.classList.remove('drag-over');
+            });
+            
+            updateCounters();
+        }
+        
+        function handleDragOver(e) {
+            e.preventDefault();
+            return false;
+        }
+        
+        function handleDragEnter(e) {
+            e.preventDefault();
+            this.classList.add('drag-over');
+        }
+        
+        function handleDragLeave() {
+            this.classList.remove('drag-over');
+        }
+        
+        function handleDrop(e) {
+            e.stopPropagation();
+            e.preventDefault();
+            
+            // Verificar que no estamos soltando en la misma columna
+            if (draggedTask.parentNode !== this) {
+                this.appendChild(draggedTask);
+            }
+            
+            this.classList.remove('drag-over');
+            updateCounters();
+        }
+        
+        // Actualizar contadores de tareas
+        function updateCounters() {
+            const columns = {
+                'todo': document.getElementById('todo-tasks'),
+                'progress': document.getElementById('progress-tasks'),
+                'review': document.getElementById('review-tasks'),
+                'done': document.getElementById('done-tasks')
+            };
+            
+            for (const columnId in columns) {
+                const taskCount = columns[columnId].children.length;
+                document.getElementById(`${columnId}-count`).textContent = taskCount;
+            }
+        }
+        
+        // Función para añadir nuevas tareas
+        function addTask(columnId) {
+            const taskId = 'TASK-' + (Math.floor(Math.random() * 900) + 100);
+            const priorities = ['Alta', 'Media', 'Baja'];
+            const priorityClasses = ['priority-high', 'priority-medium', 'priority-low'];
+            const randomPriority = Math.floor(Math.random() * 3);
+            
+            const assignees = [
+                { name: 'Ana Martínez', initials: 'AM', color: '#e74c3c' },
+                { name: 'Carlos Ruiz', initials: 'CR', color: '#3498db' },
+                { name: 'Laura Rodríguez', initials: 'LR', color: '#9b59b6' },
+                { name: 'Pedro Gómez', initials: 'PG', color: '#2ecc71' },
+                { name: 'María Sánchez', initials: 'MS', color: '#f39c12' }
+            ];
+            
+            const randomAssignee = assignees[Math.floor(Math.random() * assignees.length)];
+            
+            const taskTitles = [
+                'Revisar código de módulo',
+                'Actualizar dependencias',
+                'Escribir pruebas unitarias',
+                'Documentar nueva funcionalidad',
+                'Optimizar consultas de base de datos',
+                'Corregir error de visualización',
+                'Agregar validación de formulario',
+                'Mejorar tiempo de carga',
+                'Implementar nueva característica',
+                'Revisar pull request'
+            ];
+            
+            const randomTitle = taskTitles[Math.floor(Math.random() * taskTitles.length)];
+            
+            const dueDates = ['Hoy', 'Mañana', 'Viernes', 'Próxima semana', '15/06/2023'];
+            const randomDueDate = dueDates[Math.floor(Math.random() * dueDates.length)];
+            
+            const newTask = document.createElement('div');
+            newTask.className = 'task';
+            newTask.draggable = true;
+            newTask.dataset.task = 'task' + Date.now();
+            
+            newTask.innerHTML = `
+                <div class="task-header">
+                    <span class="task-id">${taskId}</span>
+                    <span class="task-priority ${priorityClasses[randomPriority]}">${priorities[randomPriority]}</span>
+                </div>
+                <div class="task-title">${randomTitle}</div>
+                <div class="task-description">Nueva tarea añadida al tablero Kanban. Descripción detallada pendiente.</div>
+                <div class="task-footer">
+                    <div class="task-assignee">
+                        <div class="assignee-avatar" style="background-color: ${randomAssignee.color};">${randomAssignee.initials}</div>
+                        <span>${randomAssignee.name}</span>
+                    </div>
+                    <div class="task-due-date">${randomDueDate}</div>
+                </div>
+            `;
+            
+            // Agregar eventos de arrastre a la nueva tarea
+            newTask.addEventListener('dragstart', handleDragStart);
+            newTask.addEventListener('dragend', handleDragEnd);
+            
+            // Añadir la tarea a la columna correspondiente
+            const columnTasks = document.getElementById(`${columnId}-tasks`);
+            columnTasks.appendChild(newTask);
+            
+            // Actualizar contadores
+            updateCounters();
+            
+            // Mostrar notificación
+            alert(`Nueva tarea "${randomTitle}" añadida a la columna.`);
+        }
+        
+        // Permitir añadir tareas con teclado
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'n') {
+                e.preventDefault();
+                addTask('todo');
+            }
+        });
+    </script>
+</body>
+</html>
